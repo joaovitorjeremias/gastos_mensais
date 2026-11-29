@@ -113,7 +113,6 @@ body.travado main{display:none}
 @media(max-width:860px){.grid,.sals{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.pig{position:absolute;right:14px;top:10px;width:84px}}
 @media(max-width:520px){.day{min-height:58px;padding:3px}.day em,.day u{font-size:.6rem;padding:0 3px}.cal{gap:4px}.row{grid-template-columns:auto 1fr auto}.row .x{grid-column:3;grid-row:2}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
 .view{display:grid;gap:22px;animation:entra .35s ease-out}
 @keyframes entra{from{opacity:0;transform:translateY(10px)}}
 .add{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -122,6 +121,9 @@ body.travado main{display:none}
 .big-btn:hover{transform:translateY(-3px) rotate(-1deg)}
 .big-btn:active{transform:translateY(5px) scale(.97);box-shadow:0 1px 0 var(--ink)}
 .big-btn.e{background:var(--mint)}.big-btn.s{background:var(--pink);border-radius:30px 30px 10px 30px}
+.big-btn.q2{background:var(--butter);border-radius:30px 10px 30px 30px}
+.big-btn.p2{background:var(--lilac);border-radius:10px 30px 30px 30px}
+.big-btn small{font-family:Nunito,ui-rounded,system-ui,sans-serif;font-size:.78rem;font-weight:700;color:var(--mut);margin-top:-2px}
 .fin{background:var(--butter);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 details.card summary{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.2rem;cursor:pointer}
 .cfg{display:grid;gap:10px;margin-top:12px}
@@ -163,154 +165,176 @@ body.travado .nav-bar{display:none}
 .f3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pin{text-align:center;letter-spacing:.2em;font-size:1.05rem}
 #av{font-size:4rem;line-height:1.1}
+/* ===== novos: leitor de nota e parcelado ===== */
+.qrbox{position:relative;border:2px solid var(--ink);border-radius:26px 26px 26px 8px;overflow:hidden;background:var(--ink);aspect-ratio:1;box-shadow:0 4px 0 var(--ink)}
+.qrbox video{width:100%;height:100%;object-fit:cover;display:block}
+.qrmira{position:absolute;inset:18%;border:4px solid #fff;border-radius:22px;box-shadow:0 0 0 999px rgba(45,35,71,.45);animation:respira 1.8s ease-in-out infinite}
+@keyframes respira{50%{transform:scale(1.04);border-color:var(--pink)}}
+#dlgqr .btns{justify-content:center}
+#qrmsg{font-weight:700;color:var(--mut)}
+#prev{background:var(--butter);border:2px dashed var(--ink);border-radius:16px;padding:8px 12px;font-size:.85rem;font-weight:700;color:var(--ink);max-height:150px;overflow:auto}
+#prev:empty{display:none}
+#fx h2,#dlgqr h2{font-family:"Baloo 2",sans-serif}
+.chk{display:flex!important;grid-template-columns:none;gap:10px;align-items:center;background:var(--lilac);border:2px solid var(--ink);border-radius:16px;padding:8px 12px}
+.chk input{width:22px;height:22px;accent-color:var(--rose);flex:none}
+.aviso{background:var(--pink);border:2px solid var(--ink);border-radius:16px;padding:8px 12px;font-weight:700;font-size:.9rem}
 </style>
 </head>
 <body>
 <main>
-  <header class="top">
-    <h1>Cofrinho</h1>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="chip" id="status">Carregando…</span><button class="btn sm" id="sair" data-sair hidden>Sair</button></div>
-  </header>
+<header class="top">
+<h1>Cofrinho</h1>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="chip" id="status">Carregando…</span><button class="btn sm" id="sair" data-sair hidden>Sair</button></div>
+</header>
 
-  <section class="view" id="v-inicio">
-    <div class="card hero">
-      <div>
-        <span class="chip" id="per">Carregando…</span>
-        <div class="big" id="saldo">R$ 0,00</div>
-        <small>Saldo do período atual</small>
-        <div class="pills">
-          <div class="pill"><small>Entradas</small><b id="ent">R$ 0,00</b></div>
-          <div class="pill"><small>Saídas</small><b id="sai">R$ 0,00</b></div>
-        </div>
-      </div>
-      <svg class="pig" id="pig" viewBox="0 0 120 100" aria-hidden="true">
-      <path d="M32 34 28 14 48 26ZM88 34 92 14 72 26Z" fill="#ff9db7" stroke="#2d2347" stroke-width="3" stroke-linejoin="round"/>
-      <rect x="38" y="84" width="14" height="12" rx="6" fill="#ff9db7" stroke="#2d2347" stroke-width="3"/>
-      <rect x="68" y="84" width="14" height="12" rx="6" fill="#ff9db7" stroke="#2d2347" stroke-width="3"/>
-      <ellipse cx="60" cy="58" rx="44" ry="34" fill="#ff9db7" stroke="#2d2347" stroke-width="3"/>
-      <rect x="46" y="23" width="28" height="6" rx="3" fill="#2d2347"/>
-      <ellipse cx="60" cy="70" rx="16" ry="11" fill="#ffc2d3" stroke="#2d2347" stroke-width="3"/>
-      <circle cx="54" cy="70" r="2.5" fill="#2d2347"/><circle cx="66" cy="70" r="2.5" fill="#2d2347"/>
-      <ellipse cx="30" cy="64" rx="6" ry="4" fill="#e8456c" opacity=".35"/><ellipse cx="90" cy="64" rx="6" ry="4" fill="#e8456c" opacity=".35"/>
-      <g class="eyes" fill="#2d2347"><circle cx="42" cy="54" r="4"/><circle cx="78" cy="54" r="4"/></g>
-    </svg>
-    </div>
-    <div class="add">
-      <button class="big-btn e" data-abrir="entrada"><span>💰</span>Entrada</button>
-      <button class="big-btn s" data-abrir="saida"><span>💸</span>Saída</button>
-    </div>
-    <div class="card fin">
-      <div><h2 class="t" style="margin:0">Fim de mês?</h2><small class="sub">Fecha o período e o próximo começa no dia seguinte.</small></div>
-      <button class="btn butter" data-finalizar>🎀 Finalizar mês</button>
-    </div>
-    <div class="card" id="limCard" hidden>
-      <div class="bl"><span>🎯 Limite do período</span><b id="limTxt"></b></div>
-      <div class="bt"><i id="limBar"></i></div><small class="sub" id="limSub"></small>
-    </div>
-  </section>
+<section class="view" id="v-inicio">
+<div class="card hero">
+<div>
+<span class="chip" id="per">Carregando…</span>
+<div class="big" id="saldo">R$ 0,00</div>
+<small>Saldo do período atual</small>
+<div class="pills">
+<div class="pill"><small>Entradas</small><b id="ent">R$ 0,00</b></div>
+<div class="pill"><small>Saídas</small><b id="sai">R$ 0,00</b></div>
+</div>
+</div>
+<svg class="pig" id="pig" viewBox="0 0 120 100" aria-hidden="true">
+<path d="M32 34 28 14 48 26ZM88 34 92 14 72 26Z" fill="#ff9db7" stroke="#2d2347" stroke-width="3" stroke-linejoin="round"/>
+<rect x="38" y="84" width="14" height="12" rx="6" fill="#ff9db7" stroke="#2d2347" stroke-width="3"/>
+<rect x="68" y="84" width="14" height="12" rx="6" fill="#ff9db7" stroke="#2d2347" stroke-width="3"/>
+<ellipse cx="60" cy="58" rx="44" ry="34" fill="#ff9db7" stroke="#2d2347" stroke-width="3"/>
+<rect x="46" y="23" width="28" height="6" rx="3" fill="#2d2347"/>
+<ellipse cx="60" cy="70" rx="16" ry="11" fill="#ffc2d3" stroke="#2d2347" stroke-width="3"/>
+<circle cx="54" cy="70" r="2.5" fill="#2d2347"/><circle cx="66" cy="70" r="2.5" fill="#2d2347"/>
+<ellipse cx="30" cy="64" rx="6" ry="4" fill="#e8456c" opacity=".35"/><ellipse cx="90" cy="64" rx="6" ry="4" fill="#e8456c" opacity=".35"/>
+<g class="eyes" fill="#2d2347"><circle cx="42" cy="54" r="4"/><circle cx="78" cy="54" r="4"/></g>
+</svg>
+</div>
+<div class="add">
+<button class="big-btn e" data-abrir="entrada"><span>💰</span>Entrada</button>
+<button class="big-btn s" data-abrir="saida"><span>💸</span>Saída</button>
+<button class="big-btn q2" data-qr><span>📷</span>Ler nota<small>QR Code da NFC-e</small></button>
+<button class="big-btn p2" data-parc><span>💳</span>Parcelado<small>no cartão</small></button>
+</div>
+<div class="card fin">
+<div><h2 class="t" style="margin:0">Fim de mês?</h2><small class="sub">Fecha o período e o próximo começa no dia seguinte.</small></div>
+<button class="btn butter" data-finalizar>🎀 Finalizar mês</button>
+</div>
+<div class="card" id="limCard" hidden>
+<div class="bl"><span>🎯 Limite do período</span><b id="limTxt"></b></div>
+<div class="bt"><i id="limBar"></i></div><small class="sub" id="limSub"></small>
+</div>
+</section>
 
-  <section class="view" id="v-cal" hidden>
-    <div class="card">
-      <div class="mes"><button class="nav" data-nav="-1" aria-label="Mês anterior">‹</button><h2 id="calMes"></h2><button class="nav" data-nav="1" aria-label="Próximo mês">›</button></div>
-      <div class="cal" id="cal"></div>
-      <p class="note">Dias listrados já estão em períodos fechados.</p>
-    </div>
-    <div class="card"><h2 class="t" id="diaTit"></h2><div id="dia"></div></div>
-  </section>
+<section class="view" id="v-cal" hidden>
+<div class="card">
+<div class="mes"><button class="nav" data-nav="-1" aria-label="Mês anterior">‹</button><h2 id="calMes"></h2><button class="nav" data-nav="1" aria-label="Próximo mês">›</button></div>
+<div class="cal" id="cal"></div>
+<p class="note">Dias listrados já estão em períodos fechados.</p>
+</div>
+<div class="card"><h2 class="t" id="diaTit"></h2><div id="dia"></div></div>
+</section>
 
-  <section class="view" id="v-res" hidden>
-    <div class="card">
-      <h2 class="t">Resumo por categoria</h2>
-      <label>Período<select id="resSel"></select></label>
-      <div class="sel-row" id="custom" hidden><label>De<input type="date" id="rde"></label><label>Até<input type="date" id="rate"></label></div>
-    </div>
-    <div class="card"><div class="pills" style="margin:0">
-      <div class="pill"><small>Entradas</small><b id="rent">R$ 0,00</b></div>
-      <div class="pill"><small>Saídas</small><b id="rsai">R$ 0,00</b></div>
-      <div class="pill"><small>Saldo</small><b id="rsal">R$ 0,00</b></div>
-    </div></div>
-    <div class="card"><h2 class="t">Saídas</h2><div id="bs"></div></div>
-    <div class="card"><h2 class="t">Entradas</h2><div id="be"></div></div>
-    <div class="card"><h2 class="t">Lançamentos do período</h2><div id="lst"></div></div>
-  </section>
+<section class="view" id="v-res" hidden>
+<div class="card">
+<h2 class="t">Resumo por categoria</h2>
+<label>Período<select id="resSel"></select></label>
+<div class="sel-row" id="custom" hidden><label>De<input type="date" id="rde"></label><label>Até<input type="date" id="rate"></label></div>
+</div>
+<div class="card"><div class="pills" style="margin:0">
+<div class="pill"><small>Entradas</small><b id="rent">R$ 0,00</b></div>
+<div class="pill"><small>Saídas</small><b id="rsai">R$ 0,00</b></div>
+<div class="pill"><small>Saldo</small><b id="rsal">R$ 0,00</b></div>
+</div></div>
+<div class="card"><h2 class="t">Saídas</h2><div id="bs"></div></div>
+<div class="card"><h2 class="t">Entradas</h2><div id="be"></div></div>
+<div class="card"><h2 class="t">Lançamentos do período</h2><div id="lst"></div></div>
+</section>
 
-  <section class="view" id="v-aj" hidden>
-    <div class="card">
-      <h2 class="t">Categorias 🏷️</h2>
-      <p class="sub">Crie as suas! O João e a Mari enxergam as mesmas categorias.</p>
-      <div class="sec">💰 Entradas</div><div class="chips" id="catE"></div><div id="catFE"></div>
-      <div class="sec">💸 Saídas</div><div class="chips" id="catS"></div><div id="catFS"></div>
-    </div>
-    <div class="card"><h2 class="t">Salários automáticos 🌸</h2>
-      <div class="cfg" id="cfg">
-        <label>Mariana, valor por semana (cai toda sexta)<input id="cm" type="number" step="0.01" min="0"></label>
-        <label>João, valor por mês<input id="cj" type="number" step="0.01" min="0" placeholder="0,00"></label>
-        <label>Dia em que o João recebe<input id="dj" type="number" min="1" max="31"></label>
-      </div>
-    </div>
-    <div class="card"><h2 class="t">Limite de gastos 🎯</h2>
-      <label>Quanto quer gastar, no máximo, em cada período?<input id="lim" type="number" step="0.01" min="0" placeholder="0,00 (sem limite)"></label>
-    </div>
-    <div class="card"><h2 class="t">Períodos 🗓️</h2><div id="perL"></div></div>
-    <div class="card"><h2 class="t">Backup 💾</h2>
-      <p class="sub" style="margin-bottom:10px">Baixe uma cópia de tudo ou uma planilha para abrir no Excel.</p>
-      <div class="btns"><button class="btn sm mint" data-bkj>Baixar tudo (.json)</button><button class="btn sm butter" data-bkc>Baixar planilha (.csv)</button></div>
-    </div>
-    <div class="card"><h2 class="t">Segurança 🔐</h2>
-      <p class="sub">Cada pessoa troca o próprio PIN, estando logada na própria conta.</p>
-      <div class="sec">Trocar meu PIN</div><div id="pfMeu"></div>
-      <div class="sec">Senha de fechamento do mês</div><div id="pfFechar"></div>
-    </div>
-    <div class="card"><h2 class="t">Minha conta 🐷</h2>
-      <p id="quem2" style="margin-bottom:10px"></p>
-      <label>Sair sozinho depois de<select id="idl"><option value="5">5 minutos sem mexer</option><option value="10">10 minutos sem mexer</option><option value="30">30 minutos sem mexer</option><option value="60">1 hora sem mexer</option></select></label>
-      <div style="margin-top:12px"><button class="btn sm pink" data-sair>Sair agora</button></div>
-    </div>
-  </section>
+<section class="view" id="v-aj" hidden>
+<div class="card">
+<h2 class="t">Categorias 🏷️</h2>
+<p class="sub">Crie as suas! O João e a Mari enxergam as mesmas categorias.</p>
+<div class="sec">💰 Entradas</div><div class="chips" id="catE"></div><div id="catFE"></div>
+<div class="sec">💸 Saídas</div><div class="chips" id="catS"></div><div id="catFS"></div>
+</div>
+<div class="card"><h2 class="t">Salários automáticos 🌸</h2>
+<div class="cfg" id="cfg">
+<label>Mariana, valor por semana (cai toda sexta)<input id="cm" type="number" step="0.01" min="0"></label>
+<label>João, valor por mês<input id="cj" type="number" step="0.01" min="0" placeholder="0,00"></label>
+<label>Dia em que o João recebe<input id="dj" type="number" min="1" max="31"></label>
+</div>
+</div>
+<div class="card"><h2 class="t">Limite de gastos 🎯</h2>
+<label>Quanto quer gastar, no máximo, em cada período?<input id="lim" type="number" step="0.01" min="0" placeholder="0,00 (sem limite)"></label>
+</div>
+<div class="card"><h2 class="t">Períodos 🗓️</h2><div id="perL"></div></div>
+<div class="card"><h2 class="t">Backup 💾</h2>
+<p class="sub" style="margin-bottom:10px">Baixe uma cópia de tudo ou uma planilha para abrir no Excel.</p>
+<div class="btns"><button class="btn sm mint" data-bkj>Baixar tudo (.json)</button><button class="btn sm butter" data-bkc>Baixar planilha (.csv)</button></div>
+</div>
+<div class="card"><h2 class="t">Segurança 🔐</h2>
+<p class="sub">Cada pessoa troca o próprio PIN, estando logada na própria conta.</p>
+<div class="sec">Trocar meu PIN</div><div id="pfMeu"></div>
+<div class="sec">Senha de fechamento do mês</div><div id="pfFechar"></div>
+</div>
+<div class="card"><h2 class="t">Minha conta 🐷</h2>
+<p id="quem2" style="margin-bottom:10px"></p>
+<label>Sair sozinho depois de<select id="idl"><option value="5">5 minutos sem mexer</option><option value="10">10 minutos sem mexer</option><option value="30">30 minutos sem mexer</option><option value="60">1 hora sem mexer</option></select></label>
+<div style="margin-top:12px"><button class="btn sm pink" data-sair>Sair agora</button></div>
+</div>
+</section>
 </main>
 
 <nav class="nav-bar" aria-label="Navegação">
-  <button class="tab on" data-tab="inicio"><i>🏠</i>Início</button>
-  <button class="tab" data-tab="cal"><i>📅</i>Calendário</button>
-  <button class="tab" data-tab="res"><i>🍰</i>Resumo</button>
-  <button class="tab" data-tab="aj"><i>⚙️</i>Ajustes</button>
+<button class="tab on" data-tab="inicio"><i>🏠</i>Início</button>
+<button class="tab" data-tab="cal"><i>📅</i>Calendário</button>
+<button class="tab" data-tab="res"><i>🍰</i>Resumo</button>
+<button class="tab" data-tab="aj"><i>⚙️</i>Ajustes</button>
 </nav>
 
 <section class="login" id="login" hidden aria-label="Entrar no Cofrinho">
-  <div class="lcard">
-    <h1>Cofrinho</h1>
-    <div id="u1" class="lstep"><p>Quem vai entrar hoje?</p><div class="quem" id="quem"></div></div>
-    <div id="u2" class="lstep" hidden>
-      <button class="btn sm" data-trocar>‹ Trocar de pessoa</button>
-      <div id="av"></div><h2 id="oi"></h2><p>Digite seu PIN de 6 números</p>
-      <div class="dots" id="dots" role="img" aria-label="PIN digitado"></div>
-      <div class="pad" id="pad"></div>
-    </div>
-    <p id="lmsg" role="status" aria-live="polite"></p>
-  </div>
+<div class="lcard">
+<h1>Cofrinho</h1>
+<div id="u1" class="lstep"><p>Quem vai entrar hoje?</p><div class="quem" id="quem"></div></div>
+<div id="u2" class="lstep" hidden>
+<button class="btn sm" data-trocar>‹ Trocar de pessoa</button>
+<div id="av"></div><h2 id="oi"></h2><p>Digite seu PIN de 6 números</p>
+<div class="dots" id="dots" role="img" aria-label="PIN digitado"></div>
+<div class="pad" id="pad"></div>
+</div>
+<p id="lmsg" role="status" aria-live="polite"></p>
+</div>
 </section>
+
 <dialog id="dlg"><form id="f"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
+
 <script>
 /* PWA: registra o service worker (precisa de HTTPS ou localhost) */
 if("serviceWorker" in navigator){
-  addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
 </script>
+
+<!-- consultarNota.js (Node/browser): o "module" é só um adaptador para rodar no navegador -->
+<script>window.module={exports:{}};</script>
+<script src="consultarNota.js"></script>
+<script>window.consultarNota=module.exports;delete window.module;</script>
+
 <script type="module">
 /* ============ FIREBASE ============
-   Para sincronizar na nuvem, cole aqui a config do seu app web do Firebase.
-   Enquanto "apiKey" começar com "COLE", tudo é salvo só neste navegador. */
+Para sincronizar na nuvem, cole aqui a config do seu app web do Firebase.
+Enquanto "apiKey" começar com "COLE", tudo é salvo só neste navegador. */
 const FB = {
-  apiKey: "AIzaSyBmt-pQ5Q02i88-UL3LgfaO4Z6BppbvLHY",
-  authDomain: "cofrinho-faeb7.firebaseapp.com",
-  projectId: "cofrinho-faeb7",
-  storageBucket: "cofrinho-faeb7.firebasestorage.app",
-  messagingSenderId: "901780983323",
-  appId: "1:901780983323:web:489c190cda82c543d7b2be"
+apiKey: "AIzaSyBmt-pQ5Q02i88-UL3LgfaO4Z6BppbvLHY",
+authDomain: "cofrinho-faeb7.firebaseapp.com",
+projectId: "cofrinho-faeb7",
+storageBucket: "cofrinho-faeb7.firebasestorage.app",
+messagingSenderId: "901780983323",
+appId: "1:901780983323:web:489c190cda82c543d7b2be"
 };
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
-
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const R = v => Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
@@ -326,14 +350,16 @@ const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","ag
 const CORES = ["#ffc2d3","#c6f0dc","#e4d9ff","#ffd9c2","#fff0b8"];
 
 /* ============ MODELO ============
-   Firestore:
-   entradas/{id}  e  saidas/{id}: id, tipo, valor, categoria, data, descricao, origem (manual|auto), periodoId, criadoEm, criadoPor
-   periodos/{p001...}: id, numero, inicio, fim, status (aberto|fechado), abertoEm, fechadoEm, fechadoPor, resumo{totais e totais por categoria}
-   config/ajustes: mariana, joao, diaJoao, autoAte (último dia com salários automáticos gerados) */
+Firestore:
+entradas/{id} e saidas/{id}: id, tipo, valor, categoria, data, descricao, origem (manual|auto|qr|parcela), periodoId, criadoEm, criadoPor
+  - notas lidas por QR: nfceChave
+  - parcelados: parcelaGrupo, parcelaNum, parcelaTotal
+periodos/{p001...}: id, numero, inicio, fim, status (aberto|fechado), abertoEm, fechadoEm, fechadoPor, resumo{totais e totais por categoria}
+config/ajustes: mariana, joao, diaJoao, autoAte (último dia com salários automáticos gerados) */
 const COL = {entrada:"entradas", saida:"saidas"};
 const CAT = {
-  entrada:{venda:["🛍️","Venda"],salario:["💼","Salário"],outros:["✨","Outros"]},
-  saida:{casa:["🏠","Casa"],internet:["📶","Internet"],agua:["💧","Água"],luz:["💡","Luz"],delivery:["🛵","Delivery"],compras:["🛒","Compras"],viagens:["✈️","Viagens"],emprestimos:["🤝","Empréstimos"],outros:["🎈","Outros"]}
+entrada:{venda:["🛍️","Venda"],salario:["💼","Salário"],outros:["✨","Outros"]},
+saida:{casa:["🏠","Casa"],internet:["📶","Internet"],agua:["💧","Água"],luz:["💡","Luz"],delivery:["🛵","Delivery"],compras:["🛒","Compras"],viagens:["✈️","Viagens"],emprestimos:["🤝","Empréstimos"],outros:["🎈","Outros"]}
 };
 const S = {entrada:[], saida:[], periodos:[], categorias:[], cfg:{mariana:450, joao:0, diaJoao:5}};
 const pronto = {p:false, c:false};
@@ -343,153 +369,154 @@ const aberto = () => S.periodos.find(p=>p.status==="aberto");
 const movs = () => S.entrada.concat(S.saida);
 const nomeAtual = () => { const u=A&&A.auth.currentUser; return u?(u.displayName||(Object.values(USERS).find(x=>x.email===u.email)||{}).nome||""):""; };
 const mov = (tipo,valor,categoria,data,descricao,origem,id) => ({id,tipo,valor,categoria,data,descricao,origem,periodoId:aberto().id,criadoEm:new Date().toISOString(),criadoPor:origem==="auto"?"automático":nomeAtual()});
-
+/* parcelas futuras (data depois de hoje) não entram no saldo/limite do período aberto: só no calendário */
 function resumir(a,b){
-  const l=movs().filter(m=>m.data>=a&&m.data<=b);
-  const por=t=>l.filter(m=>m.tipo===t).reduce((o,m)=>(o[m.categoria]=(o[m.categoria]||0)+m.valor,o),{});
-  const r={lista:l,pe:por("entrada"),ps:por("saida")};
-  r.ent=sum(Object.values(r.pe)); r.sai=sum(Object.values(r.ps)); r.saldo=r.ent-r.sai;
-  return r;
+const l=movs().filter(m=>m.data>=a&&m.data<=b&&!(m.parcelaGrupo&&m.data>HOJE&&b===FIM));
+const por=t=>l.filter(m=>m.tipo===t).reduce((o,m)=>(o[m.categoria]=(o[m.categoria]||0)+m.valor,o),{});
+const r={lista:l,pe:por("entrada"),ps:por("saida")};
+r.ent=sum(Object.values(r.pe)); r.sai=sum(Object.values(r.ps)); r.saldo=r.ent-r.sai;
+return r;
 }
 
 /* ============ FIREBASE: conexão, períodos e salários automáticos ============ */
 async function boot(){
-  if(!(FB.apiKey && !FB.apiKey.startsWith("COLE"))){ $("#status").textContent="Configure o Firebase"; if(location.hash==="#login") mostrarLogin(); return; }
-  mostrarLogin();
-  try{
-    const [ap,au,fs]=await Promise.all([import(SDK+"firebase-app.js"),import(SDK+"firebase-auth.js"),import(SDK+"firebase-firestore.js")]);
-    const app=ap.initializeApp(FB), auth=au.getAuth(app), fdb=fs.getFirestore(app);
-    const auth2=au.getAuth(ap.initializeApp(FB,"verif"));
-    await au.setPersistence(auth,au.browserSessionPersistence);
-    A={auth,auth2,au,signIn:au.signInWithEmailAndPassword,out:()=>au.signOut(auth),
-       verify:async p=>{ await au.signInWithEmailAndPassword(auth2,"fechar@cofrinho.local",SENHA(p)); await au.signOut(auth2); }};
-    db={
-      set:(c,id,d)=>fs.setDoc(fs.doc(fdb,c,id),d),
-      del:(c,id)=>fs.deleteDoc(fs.doc(fdb,c,id)),
-      lote:ops=>{ const b=fs.writeBatch(fdb); ops.forEach(([c,id,d])=>b.set(fs.doc(fdb,c,id),d,{merge:true})); return b.commit(); }
-    };
-    const ouvir=(c,fn)=>fs.onSnapshot(fs.collection(fdb,c),fn,()=>{$("#status").textContent="Sem permissão para ler os dados";});
-    au.onAuthStateChanged(auth,u=>{
-      off.forEach(f=>f()); off=[]; pronto.p=pronto.c=false;
-      if(u){
-        off=[
-          ouvir("entradas",sn=>{S.entrada=sn.docs.map(d=>d.data());render();}),
-          ouvir("saidas",sn=>{S.saida=sn.docs.map(d=>d.data());render();}),
-          ouvir("categorias",sn=>{S.categorias=sn.docs.map(d=>d.data());render();}),
-          ouvir("periodos",sn=>{S.periodos=sn.docs.map(d=>d.data()).sort((a,b)=>a.numero-b.numero);pronto.p=!sn.metadata.fromCache;ciclo();render();}),
-          fs.onSnapshot(fs.doc(fdb,"config","ajustes"),d=>{if(d.exists())S.cfg={...S.cfg,...d.data()};pronto.c=!d.metadata.fromCache;ciclo();render();})
-        ];
-        $("#status").textContent=`Sincronizado, ${nomeAtual()}`; $("#sair").hidden=false; mostrarApp(); reset();
-      } else {
-        S.entrada=[]; S.saida=[]; S.periodos=[]; S.categorias=[]; $("#sair").hidden=true; $("#status").textContent="Bloqueado"; clearTimeout(idle); render(); mostrarLogin();
-      }
-    });
-  }catch(err){ console.error(err); msg("Não foi possível conectar ao Firebase. Confira a configuração.",1); }
+if(!(FB.apiKey && !FB.apiKey.startsWith("COLE"))){ $("#status").textContent="Configure o Firebase"; if(location.hash==="#login") mostrarLogin(); return; }
+mostrarLogin();
+try{
+const [ap,au,fs]=await Promise.all([import(SDK+"firebase-app.js"),import(SDK+"firebase-auth.js"),import(SDK+"firebase-firestore.js")]);
+const app=ap.initializeApp(FB), auth=au.getAuth(app), fdb=fs.getFirestore(app);
+const auth2=au.getAuth(ap.initializeApp(FB,"verif"));
+await au.setPersistence(auth,au.browserSessionPersistence);
+A={auth,auth2,au,signIn:au.signInWithEmailAndPassword,out:()=>au.signOut(auth),
+verify:async p=>{ await au.signInWithEmailAndPassword(auth2,"fechar@cofrinho.local",SENHA(p)); await au.signOut(auth2); }};
+db={
+set:(c,id,d)=>fs.setDoc(fs.doc(fdb,c,id),d),
+del:(c,id)=>fs.deleteDoc(fs.doc(fdb,c,id)),
+lote:ops=>{ const b=fs.writeBatch(fdb); ops.forEach(([c,id,d])=>b.set(fs.doc(fdb,c,id),d,{merge:true})); return b.commit(); }
+};
+const ouvir=(c,fn)=>fs.onSnapshot(fs.collection(fdb,c),fn,()=>{$("#status").textContent="Sem permissão para ler os dados";});
+au.onAuthStateChanged(auth,u=>{
+off.forEach(f=>f()); off=[]; pronto.p=pronto.c=false;
+if(u){
+off=[
+ouvir("entradas",sn=>{S.entrada=sn.docs.map(d=>d.data());render();}),
+ouvir("saidas",sn=>{S.saida=sn.docs.map(d=>d.data());render();}),
+ouvir("categorias",sn=>{S.categorias=sn.docs.map(d=>d.data());render();}),
+ouvir("periodos",sn=>{S.periodos=sn.docs.map(d=>d.data()).sort((a,b)=>a.numero-b.numero);pronto.p=!sn.metadata.fromCache;ciclo();render();}),
+fs.onSnapshot(fs.doc(fdb,"config","ajustes"),d=>{if(d.exists())S.cfg={...S.cfg,...d.data()};pronto.c=!d.metadata.fromCache;ciclo();render();})
+];
+$("#status").textContent=`Sincronizado, ${nomeAtual()}`; $("#sair").hidden=false; mostrarApp(); reset();
+} else {
+S.entrada=[]; S.saida=[]; S.periodos=[]; S.categorias=[]; $("#sair").hidden=true; $("#status").textContent="Bloqueado"; clearTimeout(idle); render(); mostrarLogin();
+}
+});
+}catch(err){ console.error(err); msg("Não foi possível conectar ao Firebase. Confira a configuração.",1); }
 }
 const idPeriodo = n => "p"+String(n).padStart(3,"0");
 const novoPeriodo = (n,ini) => ({id:idPeriodo(n),numero:n,inicio:ini,fim:null,status:"aberto",abertoEm:new Date().toISOString(),fechadoEm:null,fechadoPor:null,resumo:null});
 function ciclo(){
-  if(!pronto.p||!pronto.c) return;
-  if(!S.periodos.length) return db.set("periodos",idPeriodo(1),novoPeriodo(1,iso(hoje.getFullYear(),hoje.getMonth(),1)));
-  autoSalarios();
+if(!pronto.p||!pronto.c) return;
+if(!S.periodos.length) return db.set("periodos",idPeriodo(1),novoPeriodo(1,iso(hoje.getFullYear(),hoje.getMonth(),1)));
+autoSalarios();
 }
 /* salários automáticos viram lançamentos de verdade (ids fixos, sem duplicar) */
 function autoSalarios(){
-  const ab=aberto(), c=S.cfg; if(!ab||gerando) return;
-  const de=c.autoAte&&c.autoAte>=ab.inicio?addDia(c.autoAte,1):ab.inicio; if(de>HOJE) return;
-  const ops=[];
-  for(let d=de;d<=HOJE;d=addDia(d,1)){
-    const dt=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8)), dim=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();
-    if(c.mariana>0&&dt.getDay()===5){ const id="auto-m-"+d; ops.push(["entradas",id,mov("entrada",+c.mariana,"salario",d,"Salário semanal da Mariana","auto",id)]); }
-    if(c.joao>0&&dt.getDate()===Math.min(+c.diaJoao||5,dim)){ const id="auto-j-"+d.slice(0,7); ops.push(["entradas",id,mov("entrada",+c.joao,"salario",d,"Salário mensal do João","auto",id)]); }
-  }
-  ops.push(["config","ajustes",{autoAte:HOJE}]);
-  gerando=true; db.lote(ops).catch(e=>console.error(e)).finally(()=>gerando=false);
+const ab=aberto(), c=S.cfg; if(!ab||gerando) return;
+const de=c.autoAte&&c.autoAte>=ab.inicio?addDia(c.autoAte,1):ab.inicio; if(de>HOJE) return;
+const ops=[];
+for(let d=de;d<=HOJE;d=addDia(d,1)){
+const dt=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8)), dim=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();
+if(c.mariana>0&&dt.getDay()===5){ const id="auto-m-"+d; ops.push(["entradas",id,mov("entrada",+c.mariana,"salario",d,"Salário semanal da Mariana","auto",id)]); }
+if(c.joao>0&&dt.getDate()===Math.min(+c.diaJoao||5,dim)){ const id="auto-j-"+d.slice(0,7); ops.push(["entradas",id,mov("entrada",+c.joao,"salario",d,"Salário mensal do João","auto",id)]); }
+}
+ops.push(["config","ajustes",{autoAte:HOJE}]);
+gerando=true; db.lote(ops).catch(e=>console.error(e)).finally(()=>gerando=false);
 }
 
 /* ============ TELA ============ */
 function num(el,v){
-  const a=el._v||0; el._v=v;
-  if(a===v||matchMedia("(prefers-reduced-motion:reduce)").matches){ el.textContent=R(v); return; }
-  const t0=performance.now();
-  (function f(t){ const k=Math.min(1,(t-t0)/600), e=1-Math.pow(1-k,3); el.textContent=R(a+(v-a)*e); if(k<1) requestAnimationFrame(f); })(t0);
+const a=el._v||0; el._v=v;
+if(a===v||matchMedia("(prefers-reduced-motion:reduce)").matches){ el.textContent=R(v); return; }
+const t0=performance.now();
+(function f(t){ const k=Math.min(1,(t-t0)/600), e=1-Math.pow(1-k,3); el.textContent=R(a+(v-a)*e); if(k<1) requestAnimationFrame(f); })(t0);
 }
 const linha=(m,ex)=>{
-  const [em,nm]=catInfo(m.tipo,m.categoria), neg=m.tipo==="saida";
-  return `<div class="row"><div class="dot ${neg?"n":"p"}">${esc(em)}</div><div><strong>${esc(m.descricao||nm)}</strong><small>${br(m.data)}, ${esc(nm)}${m.origem==="auto"?", automático":""}${m.criadoPor&&m.origem!=="auto"?", por "+esc(m.criadoPor):""}</small></div><div class="val ${neg?"n":"p"}">${neg?"−":"+"}${R(m.valor)}</div>${ex?`<button class="x" data-del="${m.tipo}:${m.id}" aria-label="Excluir lançamento">×</button>`:"<span></span>"}</div>`;
+const [em,nm]=catInfo(m.tipo,m.categoria), neg=m.tipo==="saida";
+const sub=m.origem==="auto"?", automático":m.origem==="qr"?", 🧾 nota":m.parcelaGrupo?", 💳 parcela":"";
+return `<div class="row"><div class="dot ${neg?"n":"p"}">${esc(em)}</div><div><strong>${esc(m.descricao||nm)}</strong><small>${br(m.data)}, ${esc(nm)}${sub}${m.criadoPor&&m.origem!=="auto"?", por "+esc(m.criadoPor):""}</small></div><div class="val ${neg?"n":"p"}">${neg?"−":"+"}${R(m.valor)}</div>${ex?`<button class="x" data-del="${m.tipo}:${m.id}" aria-label="Excluir lançamento">×</button>`:"<span></span>"}</div>`;
 };
 function rInicio(){
-  const ab=aberto(), c=S.cfg;
-  $("#per").textContent=ab?`Período ${ab.numero}, desde ${br(ab.inicio)}`:"Carregando…";
-  if(ab){
-    const r=resumir(ab.inicio,FIM); num($("#saldo"),r.saldo); num($("#ent"),r.ent); num($("#sai"),r.sai);
-    const lim=+c.limite||0, pc=lim?r.sai/lim*100:0, bar=$("#limBar");
-    $("#limCard").hidden=!lim; $("#limTxt").textContent=`${R(r.sai)} de ${R(lim)}`;
-    bar.style.width=Math.min(100,pc)+"%"; bar.style.background=pc>=100?"var(--rose)":pc>=80?"var(--butter)":"var(--pink)";
-    $("#limSub").textContent=pc>=100?"Passou do limite, que susto! 🙈":pc>=80?"Quase no limite, vamos com calma 🐷":"Tudo certo por aqui, continue assim 🌷";
-  }
-  [["cm",c.mariana],["cj",c.joao||""],["dj",c.diaJoao]].forEach(([i,v])=>{ const el=$("#"+i); if(document.activeElement!==el) el.value=v; });
+const ab=aberto(), c=S.cfg;
+$("#per").textContent=ab?`Período ${ab.numero}, desde ${br(ab.inicio)}`:"Carregando…";
+if(ab){
+const r=resumir(ab.inicio,FIM); num($("#saldo"),r.saldo); num($("#ent"),r.ent); num($("#sai"),r.sai);
+const lim=+c.limite||0, pc=lim?r.sai/lim*100:0, bar=$("#limBar");
+$("#limCard").hidden=!lim; $("#limTxt").textContent=`${R(r.sai)} de ${R(lim)}`;
+bar.style.width=Math.min(100,pc)+"%"; bar.style.background=pc>=100?"var(--rose)":pc>=80?"var(--butter)":"var(--pink)";
+$("#limSub").textContent=pc>=100?"Passou do limite, que susto! 🙈":pc>=80?"Quase no limite, vamos com calma 🐷":"Tudo certo por aqui, continue assim 🌷";
+}
+[["cm",c.mariana],["cj",c.joao||""],["dj",c.diaJoao]].forEach(([i,v])=>{ const el=$("#"+i); if(document.activeElement!==el) el.value=v; });
 }
 function rCal(){
-  const {y,m}=cal, dim=new Date(y,m+1,0).getDate(), ini=new Date(y,m,1).getDay(), pre=`${y}-${pad(m+1)}`;
-  const lm=movs().filter(x=>x.data.startsWith(pre)), fins=S.periodos.map(p=>p.fim);
-  $("#calMes").textContent=`${MESES[m]} de ${y}`;
-  let h=["dom","seg","ter","qua","qui","sex","sáb"].map(d=>`<b>${d}</b>`).join("")+"<i></i>".repeat(ini);
-  for(let d=1;d<=dim;d++){
-    const k=iso(y,m,d), ds=lm.filter(x=>x.data===k);
-    const e=sum(ds.filter(x=>x.tipo==="entrada").map(x=>x.valor)), s=sum(ds.filter(x=>x.tipo==="saida").map(x=>x.valor));
-    const ems=[...new Set(ds.map(x=>catInfo(x.tipo,x.categoria)[0]))].slice(0,3).join("");
-    const fech=S.periodos.some(p=>p.fim&&k>=p.inicio&&k<=p.fim);
-    h+=`<button class="day${k===HOJE?" hoje":""}${k===selDia?" sel":""}${fech?" fechado":""}${k===novoDia?" pop":""}" data-k="${k}" aria-label="Dia ${d}"><span>${d}</span>${ems?`<strong class="ems">${esc(ems)}</strong>`:""}${e?`<em class="in">+${fmt(e)}</em>`:""}${s?`<em class="out">−${fmt(s)}</em>`:""}${fins.includes(k)?"<u>fechou</u>":""}</button>`;
-  }
-  $("#cal").innerHTML=h;
-  const ab=aberto(), l=selDia?movs().filter(x=>x.data===selDia):[];
-  $("#diaTit").textContent=selDia?`Dia ${br(selDia)}`:"Toque em um dia";
-  $("#dia").innerHTML=!selDia?`<p class="vazio">Escolha um dia no calendário para ver os lançamentos.</p>`:l.length?l.map(x=>linha(x,ab&&x.data>=ab.inicio)).join(""):`<p class="vazio">Nenhum lançamento neste dia.</p>`;
+const {y,m}=cal, dim=new Date(y,m+1,0).getDate(), ini=new Date(y,m,1).getDay(), pre=`${y}-${pad(m+1)}`;
+const lm=movs().filter(x=>x.data.startsWith(pre)), fins=S.periodos.map(p=>p.fim);
+$("#calMes").textContent=`${MESES[m]} de ${y}`;
+let h=["dom","seg","ter","qua","qui","sex","sáb"].map(d=>`<b>${d}</b>`).join("")+"<i></i>".repeat(ini);
+for(let d=1;d<=dim;d++){
+const k=iso(y,m,d), ds=lm.filter(x=>x.data===k);
+const e=sum(ds.filter(x=>x.tipo==="entrada").map(x=>x.valor)), s=sum(ds.filter(x=>x.tipo==="saida").map(x=>x.valor));
+const ems=[...new Set(ds.map(x=>catInfo(x.tipo,x.categoria)[0]))].slice(0,3).join("");
+const fech=S.periodos.some(p=>p.fim&&k>=p.inicio&&k<=p.fim);
+h+=`<button class="day${k===HOJE?" hoje":""}${k===selDia?" sel":""}${fech?" fechado":""}${k===novoDia?" pop":""}" data-k="${k}" aria-label="Dia ${d}"><span>${d}</span>${ems?`<strong class="ems">${esc(ems)}</strong>`:""}${e?`<em class="in">+${fmt(e)}</em>`:""}${s?`<em class="out">−${fmt(s)}</em>`:""}${fins.includes(k)?"<u>fechou</u>":""}</button>`;
+}
+$("#cal").innerHTML=h;
+const ab=aberto(), l=selDia?movs().filter(x=>x.data===selDia):[];
+$("#diaTit").textContent=selDia?`Dia ${br(selDia)}`:"Toque em um dia";
+$("#dia").innerHTML=!selDia?`<p class="vazio">Escolha um dia no calendário para ver os lançamentos.</p>`:l.length?l.map(x=>linha(x,ab&&x.data>=ab.inicio)).join(""):`<p class="vazio">Nenhum lançamento neste dia.</p>`;
 }
 const barras=(por,tipo,total)=>Object.entries(por).sort((a,b)=>b[1]-a[1]).map(([c,v],i)=>{ const p=total?Math.round(v/total*100):0;
-  return `<div class="bi"><div class="bl"><span>${esc(catInfo(tipo,c)[0])} ${esc(catInfo(tipo,c)[1])}</span><b>${R(v)}</b></div><div class="bt"><i style="width:${p}%;background:${CORES[i%5]}"></i></div><small class="sub">${p}% do total</small></div>`; }).join("")||`<p class="vazio">Nada por aqui ainda.</p>`;
+return `<div class="bi"><div class="bl"><span>${esc(catInfo(tipo,c)[0])} ${esc(catInfo(tipo,c)[1])}</span><b>${R(v)}</b></div><div class="bt"><i style="width:${p}%;background:${CORES[i%5]}"></i></div><small class="sub">${p}% do total</small></div>`; }).join("")||`<p class="vazio">Nada por aqui ainda.</p>`;
 function rRes(){
-  const ab=aberto(); if(!ab) return;
-  const fech=S.periodos.filter(p=>p.status==="fechado").reverse();
-  if(resSel!=="atual"&&resSel!=="custom"&&!fech.some(p=>p.id===resSel)) resSel="atual";
-  $("#resSel").innerHTML=`<option value="atual">Período atual (aberto)</option>`+fech.map(p=>`<option value="${p.id}">Período ${p.numero}: ${br(p.inicio)} a ${br(p.fim)}</option>`).join("")+`<option value="custom">Escolher datas…</option>`;
-  $("#resSel").value=resSel; $("#custom").hidden=resSel!=="custom";
-  const per=fech.find(p=>p.id===resSel);
-  const [a,b]=resSel==="custom"?[$("#rde").value||ab.inicio,$("#rate").value||HOJE]:per?[per.inicio,per.fim]:[ab.inicio,FIM];
-  const r=resumir(a,b);
-  num($("#rent"),r.ent); num($("#rsai"),r.sai); num($("#rsal"),r.saldo);
-  $("#bs").innerHTML=barras(r.ps,"saida",r.sai); $("#be").innerHTML=barras(r.pe,"entrada",r.ent);
-  $("#lst").innerHTML=r.lista.length?r.lista.sort((x,y)=>y.data.localeCompare(x.data)).map(m=>linha(m,m.data>=ab.inicio)).join(""):`<p class="vazio">Nenhum lançamento neste período.</p>`;
+const ab=aberto(); if(!ab) return;
+const fech=S.periodos.filter(p=>p.status==="fechado").reverse();
+if(resSel!=="atual"&&resSel!=="custom"&&!fech.some(p=>p.id===resSel)) resSel="atual";
+$("#resSel").innerHTML=`<option value="atual">Período atual (aberto)</option>`+fech.map(p=>`<option value="${p.id}">Período ${p.numero}: ${br(p.inicio)} a ${br(p.fim)}</option>`).join("")+`<option value="custom">Escolher datas…</option>`;
+$("#resSel").value=resSel; $("#custom").hidden=resSel!=="custom";
+const per=fech.find(p=>p.id===resSel);
+const [a,b]=resSel==="custom"?[$("#rde").value||ab.inicio,$("#rate").value||HOJE]:per?[per.inicio,per.fim]:[ab.inicio,FIM];
+const r=resumir(a,b);
+num($("#rent"),r.ent); num($("#rsai"),r.sai); num($("#rsal"),r.saldo);
+$("#bs").innerHTML=barras(r.ps,"saida",r.sai); $("#be").innerHTML=barras(r.pe,"entrada",r.ent);
+$("#lst").innerHTML=r.lista.length?r.lista.sort((x,y)=>y.data.localeCompare(x.data)).map(m=>linha(m,m.data>=ab.inicio)).join(""):`<p class="vazio">Nenhum lançamento neste período.</p>`;
 }
 function render(){ rInicio(); rCal(); rRes(); rAj(); }
 function ir(a){
-  ["inicio","cal","res","aj"].forEach(x=>{ $("#v-"+x).hidden=x!==a; });
-  $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===a)); scrollTo(0,0);
+["inicio","cal","res","aj"].forEach(x=>{ $("#v-"+x).hidden=x!==a; });
+$$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===a)); scrollTo(0,0);
 }
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
 function hop(){ const p=$("#pig"); p.classList.remove("hop"); void p.getBoundingClientRect(); p.classList.add("hop"); setTimeout(()=>p.classList.remove("hop"),700); }
 
 /* ============ ENTRADAS E SAÍDAS ============ */
 function abrirMov(tipo){
-  const ab=aberto(); if(!ab||!db){ toast("Aguarde, ainda estou carregando"); return; }
-  modo=tipo;
-  $("#f").innerHTML=`<h2>${tipo==="entrada"?"Nova entrada 💰":"Nova saída 💸"}</h2>
-    <label>Valor<input name="valor" type="number" step="0.01" min="0.01" required inputmode="decimal" placeholder="0,00"></label>
-    <div class="chips">${Object.entries(catsAtivas(tipo)).map(([k,[e,n]])=>`<label class="cp"><input type="radio" name="categoria" value="${k}" required><span>${esc(e)} ${esc(n)}</span></label>`).join("")}</div>
-    <label>Data<input name="data" type="date" required min="${ab.inicio}" value="${HOJE>=ab.inicio?HOJE:ab.inicio}"></label>
-    <label>Descrição (opcional)<input name="descricao" maxlength="60" placeholder="Ex.: conta do mês"></label>
-    <div class="fim"><button type="button" class="btn sm" data-cancel>Cancelar</button><button class="btn sm ${tipo==="entrada"?"mint":"pink"}">Salvar</button></div>`;
-  $("#dlg").showModal();
+const ab=aberto(); if(!ab||!db){ toast("Aguarde, ainda estou carregando"); return; }
+modo=tipo;
+$("#f").innerHTML=`<h2>${tipo==="entrada"?"Nova entrada 💰":"Nova saída 💸"}</h2>
+<label>Valor<input name="valor" type="number" step="0.01" min="0.01" required inputmode="decimal" placeholder="0,00"></label>
+<div class="chips">${Object.entries(catsAtivas(tipo)).map(([k,[e,n]])=>`<label class="cp"><input type="radio" name="categoria" value="${k}" required><span>${esc(e)} ${esc(n)}</span></label>`).join("")}</div>
+<label>Data<input name="data" type="date" required min="${ab.inicio}" value="${HOJE>=ab.inicio?HOJE:ab.inicio}"></label>
+<label>Descrição (opcional)<input name="descricao" maxlength="60" placeholder="Ex.: conta do mês"></label>
+<div class="fim"><button type="button" class="btn sm" data-cancel>Cancelar</button><button class="btn sm ${tipo==="entrada"?"mint":"pink"}">Salvar</button></div>`;
+$("#dlg").showModal();
 }
 $("#f").addEventListener("submit",e=>{
-  e.preventDefault(); if(modo!=="entrada"&&modo!=="saida") return;
-  const f=Object.fromEntries(new FormData(e.target)), ab=aberto();
-  if(f.data<ab.inicio){ toast("Esse dia já está em um período fechado"); return; }
-  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-  db.set(COL[modo],id,mov(modo,+f.valor,f.categoria,f.data,(f.descricao||"").trim(),"manual",id)).catch(()=>toast("Não consegui salvar"));
-  cal={y:+f.data.slice(0,4),m:+f.data.slice(5,7)-1}; selDia=f.data; novoDia=f.data; setTimeout(()=>{novoDia=null;},1500);
-  toast(modo==="entrada"?"Entrada salva!":"Saída salva!"); $("#dlg").close(); hop(); ir("cal");
+e.preventDefault(); if(modo!=="entrada"&&modo!=="saida") return;
+const f=Object.fromEntries(new FormData(e.target)), ab=aberto();
+if(f.data<ab.inicio){ toast("Esse dia já está em um período fechado"); return; }
+const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+db.set(COL[modo],id,mov(modo,+f.valor,f.categoria,f.data,(f.descricao||"").trim(),"manual",id)).catch(()=>toast("Não consegui salvar"));
+cal={y:+f.data.slice(0,4),m:+f.data.slice(5,7)-1}; selDia=f.data; novoDia=f.data; setTimeout(()=>{novoDia=null;},1500);
+toast(modo==="entrada"?"Entrada salva!":"Saída salva!"); $("#dlg").close(); hop(); ir("cal");
 });
 
 /* ============ FINALIZAR MÊS (período) ============ */
@@ -497,83 +524,82 @@ const TEC = a => ["1","2","3","4","5","6","7","8","9","c","0","b"].map(k=>`<butt
 const fdots = () => { $("#fdots").innerHTML=[0,1,2,3,4,5].map(i=>`<i class="${i<fpin.length?"on":""}"></i>`).join(""); };
 const fmsg = (t,e) => { const m=$("#fmsg"); m.textContent=t; m.className=e?"erro":""; };
 function abrirFechar(){
-  const ab=aberto(); if(!ab||!db){ toast("Aguarde, ainda estou carregando"); return; }
-  modo="fechar"; fpin="";
-  $("#f").innerHTML=`<h2>Finalizar mês 🎀</h2>
-    <p>Período ${ab.numero}, desde ${br(ab.inicio)}. O próximo começa no dia seguinte ao fechamento.</p>
-    <label>Fechar no dia<input id="fdia" type="date" min="${ab.inicio}" value="${HOJE>=ab.inicio?HOJE:ab.inicio}"></label>
-    <p>Digite a senha de fechamento</p><div class="dots" id="fdots"></div><div class="pad" id="fpad">${TEC("data-fk")}</div><p id="fmsg"></p>
-    <div class="fim"><button type="button" class="btn sm" data-cancel>Cancelar</button></div>`;
-  fdots(); $("#dlg").showModal();
+const ab=aberto(); if(!ab||!db){ toast("Aguarde, ainda estou carregando"); return; }
+modo="fechar"; fpin="";
+$("#f").innerHTML=`<h2>Finalizar mês 🎀</h2>
+<p>Período ${ab.numero}, desde ${br(ab.inicio)}. O próximo começa no dia seguinte ao fechamento.</p>
+<label>Fechar no dia<input id="fdia" type="date" min="${ab.inicio}" value="${HOJE>=ab.inicio?HOJE:ab.inicio}"></label>
+<p>Digite a senha de fechamento</p><div class="dots" id="fdots"></div><div class="pad" id="fpad">${TEC("data-fk")}</div><p id="fmsg"></p>
+<div class="fim"><button type="button" class="btn sm" data-cancel>Cancelar</button></div>`;
+fdots(); $("#dlg").showModal();
 }
 async function digitaF(k){
-  if(fbusy||modo!=="fechar") return;
-  if(k==="b") fpin=fpin.slice(0,-1); else if(k==="c") fpin=""; else if(fpin.length<6) fpin+=k;
-  fdots(); if(fpin.length<6) return;
-  const dia=$("#fdia").value, ab=aberto();
-  if(!dia||dia<ab.inicio){ fpin=""; fdots(); fmsg("Escolha uma data válida.",1); return; }
-  fbusy=true; $$("#fpad .k").forEach(b=>b.disabled=true); fmsg("Conferindo…");
-  try{
-    if(Date.now()<(((lock().fechar||{}).ate)||0)) throw {code:"bloq"};
-    await A.verify(fpin);
-    const L=lock(); delete L.fechar; saveLock(L);
-    await fechar(dia); fbusy=false; return;
-  }catch(e){
-    const c=e.code;
-    if(c==="bloq"||c==="auth/too-many-requests") fmsg("Muitas tentativas. Aguarde um pouco.",1);
-    else if(c==="auth/network-request-failed") fmsg("Sem conexão.",1);
-    else if(c&&c.startsWith("auth/")){ const n=falha("fechar"); fmsg(n<3?`Senha incorreta. Restam ${3-n}.`:"Senha incorreta.",1); }
-    else { console.error(e); fmsg("Não consegui fechar o período. Tente de novo.",1); }
-  }
-  fbusy=false; fpin=""; fdots(); $$("#fpad .k").forEach(b=>b.disabled=false);
+if(fbusy||modo!=="fechar") return;
+if(k==="b") fpin=fpin.slice(0,-1); else if(k==="c") fpin=""; else if(fpin.length<6) fpin+=k;
+fdots(); if(fpin.length<6) return;
+const dia=$("#fdia").value, ab=aberto();
+if(!dia||dia<ab.inicio){ fpin=""; fdots(); fmsg("Escolha uma data válida.",1); return; }
+fbusy=true; $$("#fpad .k").forEach(b=>b.disabled=true); fmsg("Conferindo…");
+try{
+if(Date.now()<(((lock().fechar||{}).ate)||0)) throw {code:"bloq"};
+await A.verify(fpin);
+const L=lock(); delete L.fechar; saveLock(L);
+await fechar(dia); fbusy=false; return;
+}catch(e){
+const c=e.code;
+if(c==="bloq"||c==="auth/too-many-requests") fmsg("Muitas tentativas. Aguarde um pouco.",1);
+else if(c==="auth/network-request-failed") fmsg("Sem conexão.",1);
+else if(c&&c.startsWith("auth/")){ const n=falha("fechar"); fmsg(n<3?`Senha incorreta. Restam ${3-n}.`:"Senha incorreta.",1); }
+else { console.error(e); fmsg("Não consegui fechar o período. Tente de novo.",1); }
+}
+fbusy=false; fpin=""; fdots(); $$("#fpad .k").forEach(b=>b.disabled=false);
 }
 async function fechar(dia){
-  const ab=aberto(), r=resumir(ab.inicio,dia), agora=new Date().toISOString(), prox=novoPeriodo(ab.numero+1,addDia(dia,1));
-  await db.lote([
-    ["periodos",ab.id,{status:"fechado",fim:dia,fechadoEm:agora,fechadoPor:nomeAtual(),resumo:{totalEntradas:r.ent,totalSaidas:r.sai,saldo:r.saldo,qtdLancamentos:r.lista.length,entradasPorCategoria:r.pe,saidasPorCategoria:r.ps}}],
-    ["periodos",prox.id,prox],
-    ...movs().filter(m=>m.periodoId===ab.id&&m.data>dia).map(m=>[COL[m.tipo],m.id,{periodoId:prox.id}])
-  ]);
-  modo=""; $("#dlg").close(); toast(`Período fechado! O próximo começa em ${br(prox.inicio)}`); hop();
+const ab=aberto(), r=resumir(ab.inicio,dia), agora=new Date().toISOString(), prox=novoPeriodo(ab.numero+1,addDia(dia,1));
+await db.lote([
+["periodos",ab.id,{status:"fechado",fim:dia,fechadoEm:agora,fechadoPor:nomeAtual(),resumo:{totalEntradas:r.ent,totalSaidas:r.sai,saldo:r.saldo,qtdLancamentos:r.lista.length,entradasPorCategoria:r.pe,saidasPorCategoria:r.ps}}],
+["periodos",prox.id,prox],
+...movs().filter(m=>m.periodoId===ab.id&&m.data>dia).map(m=>[COL[m.tipo],m.id,{periodoId:prox.id}])
+]);
+modo=""; $("#dlg").close(); toast(`Período fechado! O próximo começa em ${br(prox.inicio)}`); hop();
 }
 
 /* ============ EVENTOS ============ */
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-abrir],[data-finalizar],[data-cancel],[data-del],[data-k],[data-nav],[data-tab],[data-fk],[data-pk],[data-user],[data-trocar],[data-sair],[data-arq],[data-emo],[data-bkj],[data-bkc]"); if(!b) return;
-  const d=b.dataset;
-  if(d.abrir) abrirMov(d.abrir);
-  else if("finalizar" in d) abrirFechar();
-  else if("cancel" in d) $("#dlg").close();
-  else if(d.del){ const [t,id]=d.del.split(":"); if(confirm("Excluir este lançamento?")) db.del(COL[t],id); }
-  else if(d.k){ selDia=selDia===d.k?null:d.k; rCal(); }
-  else if(d.nav){ let m=cal.m+ +d.nav,y=cal.y; if(m<0){m=11;y--;} if(m>11){m=0;y++;} cal={y,m}; selDia=null; rCal(); }
-  else if(d.tab) ir(d.tab);
-  else if(d.fk) digitaF(d.fk);
-  else if(d.pk) tecla(d.pk);
-  else if(d.user) escolher(d.user);
-  else if("trocar" in d){ if(!busy) escolher(null); }
-  else if("sair" in d && A) A.out();
-  else if(d.arq){ const c=S.categorias.find(x=>x.id===d.arq); if(c&&confirm(`Remover a categoria "${c.nome}"? Os lançamentos antigos continuam com ela.`)) db.lote([["categorias",c.id,{ativa:false}]]); }
-  else if(d.emo) b.closest(".catf").querySelector(".emi").value=d.emo;
-  else if("bkj" in d) backupJson();
-  else if("bkc" in d) backupCsv();
+const b=e.target.closest("[data-abrir],[data-finalizar],[data-cancel],[data-del],[data-k],[data-nav],[data-tab],[data-fk],[data-pk],[data-user],[data-trocar],[data-sair],[data-arq],[data-emo],[data-bkj],[data-bkc]"); if(!b) return;
+const d=b.dataset;
+if(d.abrir) abrirMov(d.abrir);
+else if("finalizar" in d) abrirFechar();
+else if("cancel" in d) $("#dlg").close();
+else if(d.del){ const [t,id]=d.del.split(":"); if(confirm("Excluir este lançamento?")) db.del(COL[t],id); }
+else if(d.k){ selDia=selDia===d.k?null:d.k; rCal(); }
+else if(d.nav){ let m=cal.m+ +d.nav,y=cal.y; if(m<0){m=11;y--;} if(m>11){m=0;y++;} cal={y,m}; selDia=null; rCal(); }
+else if(d.tab) ir(d.tab);
+else if(d.fk) digitaF(d.fk);
+else if(d.pk) tecla(d.pk);
+else if(d.user) escolher(d.user);
+else if("trocar" in d){ if(!busy) escolher(null); }
+else if("sair" in d && A) A.out();
+else if(d.arq){ const c=S.categorias.find(x=>x.id===d.arq); if(c&&confirm(`Remover a categoria "${c.nome}"? Os lançamentos antigos continuam com ela.`)) db.lote([["categorias",c.id,{ativa:false}]]); }
+else if(d.emo) b.closest(".catf").querySelector(".emi").value=d.emo;
+else if("bkj" in d) backupJson();
+else if("bkc" in d) backupCsv();
 });
 $("#dlg").addEventListener("close",()=>{ modo=""; fpin=""; });
 document.addEventListener("keydown",e=>{
-  if(modo!=="fechar"||!$("#dlg").open||e.target.id==="fdia") return;
-  if(/^\d$/.test(e.key)) digitaF(e.key); else if(e.key==="Backspace") digitaF("b");
+if(modo!=="fechar"||!$("#dlg").open||e.target.id==="fdia") return;
+if(/^\d$/.test(e.key)) digitaF(e.key); else if(e.key==="Backspace") digitaF("b");
 });
 $("#resSel").addEventListener("change",e=>{ resSel=e.target.value; rRes(); });
 ["#rde","#rate"].forEach(i=>$(i).addEventListener("change",rRes));
 
-
 /* ============ LOGIN POR PIN ============
-   Os PINs NÃO ficam neste arquivo: quem confere é o Firebase Authentication.
-   O Firebase exige senha de 6+ caracteres, então o PIN tem 6 dígitos e vai direto como senha. */
+Os PINs NÃO ficam neste arquivo: quem confere é o Firebase Authentication.
+O Firebase exige senha de 6+ caracteres, então o PIN tem 6 dígitos e vai direto como senha. */
 const SENHA = p => p;
 const USERS = {
-  joao:{nome:"João",email:"joao@cofrinho.local",cor:"#ffd9c2",extra:'<path d="M19 32Q20 8 40 8Q60 8 61 32Q40 18 19 32Z" fill="#2d2347"/>'},
-  mari:{nome:"Mari",email:"mari@cofrinho.local",cor:"#c6f0dc",extra:'<path d="M40 9 26 2v14zM40 9 54 2v14z" fill="#e8456c" stroke="#2d2347" stroke-width="2.5" stroke-linejoin="round"/>'}
+joao:{nome:"João",email:"joao@cofrinho.local",cor:"#ffd9c2",extra:'<path d="M19 32Q20 8 40 8Q60 8 61 32Q40 18 19 32Z" fill="#2d2347"/>'},
+mari:{nome:"Mari",email:"mari@cofrinho.local",cor:"#c6f0dc",extra:'<path d="M40 9 26 2v14zM40 9 54 2v14z" fill="#e8456c" stroke="#2d2347" stroke-width="2.5" stroke-linejoin="round"/>'}
 };
 const AV = u => `<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" fill="${u.cor}" stroke="#2d2347" stroke-width="3"/>${u.extra}<circle cx="29" cy="40" r="4" fill="#2d2347"/><circle cx="51" cy="40" r="4" fill="#2d2347"/><ellipse cx="22" cy="50" rx="6" ry="4" fill="#e8456c" opacity=".35"/><ellipse cx="58" cy="50" rx="6" ry="4" fill="#e8456c" opacity=".35"/><path d="M32 52q8 9 16 0" fill="none" stroke="#2d2347" stroke-width="3" stroke-linecap="round"/></svg>`;
 let uSel=null, pin="", busy=false, lockT=0;
@@ -582,67 +608,65 @@ const lock=()=>{ try{ return JSON.parse(localStorage.getItem(LK)||"{}"); }catch(
 const saveLock=o=>{ try{ localStorage.setItem(LK,JSON.stringify(o)); }catch(e){} };
 const reset=()=>{ clearTimeout(idle); if(A&&A.auth.currentUser) idle=setTimeout(()=>A.out(),idleMs()); };
 ["pointerdown","keydown","scroll"].forEach(v=>addEventListener(v,reset,{passive:true}));
-
 function msg(t,erro){ const m=$("#lmsg"); m.textContent=t; m.className=erro?"erro":""; }
 function dots(){ $("#dots").innerHTML=[0,1,2,3,4,5].map(i=>`<i class="${i<pin.length?"on":""}"></i>`).join(""); }
 function travaPad(d){ $$("#pad .k").forEach(b=>b.disabled=d); }
 function mostrarLogin(){ document.body.classList.add("travado"); $("#login").hidden=false; escolher(null); }
 function mostrarApp(){ document.body.classList.remove("travado"); $("#login").hidden=true; uSel=null; pin=""; render(); }
 function escolher(u){
-  clearInterval(lockT); uSel=u; pin=""; busy=false; msg("");
-  $("#u1").hidden=!!u; $("#u2").hidden=!u;
-  if(u){ $("#av").innerHTML=AV(USERS[u]); $("#oi").textContent=`Oi, ${USERS[u].nome}!`; dots(); checarLock(); }
+clearInterval(lockT); uSel=u; pin=""; busy=false; msg("");
+$("#u1").hidden=!!u; $("#u2").hidden=!u;
+if(u){ $("#av").innerHTML=AV(USERS[u]); $("#oi").textContent=`Oi, ${USERS[u].nome}!`; dots(); checarLock(); }
 }
 function checarLock(){
-  clearInterval(lockT);
-  const ate=((lock()[uSel]||{}).ate)||0;
-  if(Date.now()>=ate){ travaPad(false); return; }
-  travaPad(true);
-  const t=()=>{ const s=Math.ceil((ate-Date.now())/1000);
-    if(s<=0){ clearInterval(lockT); msg(""); travaPad(false); return; }
-    msg(`Muitas tentativas. Tente de novo em ${s>90?Math.ceil(s/60)+" min":s+" s"}.`,1); };
-  t(); lockT=setInterval(t,1000);
+clearInterval(lockT);
+const ate=((lock()[uSel]||{}).ate)||0;
+if(Date.now()>=ate){ travaPad(false); return; }
+travaPad(true);
+const t=()=>{ const s=Math.ceil((ate-Date.now())/1000);
+if(s<=0){ clearInterval(lockT); msg(""); travaPad(false); return; }
+msg(`Muitas tentativas. Tente de novo em ${s>90?Math.ceil(s/60)+" min":s+" s"}.`,1); };
+t(); lockT=setInterval(t,1000);
 }
 /* bloqueio progressivo: 3 erros = 30 s, 4 = 1 min, 5 = 5 min, 6+ = 15 min, 8+ = 1 h */
 function falha(u){
-  const L=lock(), x=L[u]||{n:0}; x.n++;
-  const sg=x.n>=8?3600:x.n>=6?900:x.n===5?300:x.n===4?60:x.n===3?30:0;
-  x.ate=sg?Date.now()+sg*1000:0; L[u]=x; saveLock(L); return x.n;
+const L=lock(), x=L[u]||{n:0}; x.n++;
+const sg=x.n>=8?3600:x.n>=6?900:x.n===5?300:x.n===4?60:x.n===3?30:0;
+x.ate=sg?Date.now()+sg*1000:0; L[u]=x; saveLock(L); return x.n;
 }
 function tecla(k){
-  if(busy||!uSel||$("#pad .k").disabled) return;
-  if(k==="b") pin=pin.slice(0,-1); else if(k==="c") pin=""; else if(pin.length<6) pin+=k;
-  dots(); if(pin.length===6) entrar();
+if(busy||!uSel||$("#pad .k").disabled) return;
+if(k==="b") pin=pin.slice(0,-1); else if(k==="c") pin=""; else if(pin.length<6) pin+=k;
+dots(); if(pin.length===6) entrar();
 }
 async function entrar(){
-  busy=true; travaPad(true); msg("Conferindo…");
-  const u=uSel, p=pin;
-  try{
-    if(!A) throw {code:"preview"};
-    await new Promise(r=>setTimeout(r,500));
-    await entrarCom(u,p);
-    const L=lock(); delete L[u]; saveLock(L); msg("");
-  }catch(e){
-    pin=""; dots();
-    const d=$("#dots"); d.classList.remove("tremer"); void d.offsetWidth; d.classList.add("tremer");
-    if(e.code==="preview") msg("Pré-visualização: configure o Firebase para ativar o login.",1);
-    else if(e.code==="auth/too-many-requests") msg("Muitas tentativas. Aguarde alguns minutos e tente de novo.",1);
-    else if(e.code==="auth/network-request-failed") msg("Sem conexão. Verifique a internet.",1);
-    else if(!["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-email"].includes(e.code)){
-      /* erro que não é PIN errado (configuração, domínio, chave...): mostra o código e não conta como tentativa */
-      console.error(e); msg(`Não consegui entrar. Código: ${e.code||e.message||"desconhecido"}`,1);
-    }
-    else { const n=falha(u); msg((n<3?`PIN incorreto. Restam ${3-n} ${3-n===1?"tentativa":"tentativas"} antes de um bloqueio.`:"PIN incorreto.")+` (${e.code})`,1); }
-  }
-  busy=false; if(uSel) checarLock();
+busy=true; travaPad(true); msg("Conferindo…");
+const u=uSel, p=pin;
+try{
+if(!A) throw {code:"preview"};
+await new Promise(r=>setTimeout(r,500));
+await entrarCom(u,p);
+const L=lock(); delete L[u]; saveLock(L); msg("");
+}catch(e){
+pin=""; dots();
+const d=$("#dots"); d.classList.remove("tremer"); void d.offsetWidth; d.classList.add("tremer");
+if(e.code==="preview") msg("Pré-visualização: configure o Firebase para ativar o login.",1);
+else if(e.code==="auth/too-many-requests") msg("Muitas tentativas. Aguarde alguns minutos e tente de novo.",1);
+else if(e.code==="auth/network-request-failed") msg("Sem conexão. Verifique a internet.",1);
+else if(!["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-email"].includes(e.code)){
+/* erro que não é PIN errado (configuração, domínio, chave...): mostra o código e não conta como tentativa */
+console.error(e); msg(`Não consegui entrar. Código: ${e.code||e.message||"desconhecido"}`,1);
+}
+else { const n=falha(u); msg((n<3?`PIN incorreto. Restam ${3-n} ${3-n===1?"tentativa":"tentativas"} antes de um bloqueio.`:"PIN incorreto.")+` (${e.code})`,1); }
+}
+busy=false; if(uSel) checarLock();
 }
 document.addEventListener("keydown",e=>{
-  if($("#login").hidden||!uSel) return;
-  if(/^\d$/.test(e.key)) tecla(e.key); else if(e.key==="Backspace") tecla("b");
+if($("#login").hidden||!uSel) return;
+if(/^\d$/.test(e.key)) tecla(e.key); else if(e.key==="Backspace") tecla("b");
 });
 $("#pad").innerHTML=["1","2","3","4","5","6","7","8","9","c","0","b"].map(k=>`<button class="btn k" data-pk="${k}" aria-label="${k==="c"?"Limpar":k==="b"?"Apagar":k}">${k==="c"?"✕":k==="b"?"⌫":k}</button>`).join("");
 $("#quem").innerHTML=Object.entries(USERS).map(([id,u])=>`<button class="q" data-user="${id}" style="background:${u.cor}">${AV(u)}${u.nome}</button>`).join("");
-
 
 /* ============ AJUSTES: categorias, limite, backup e preferências ============ */
 let novaCat=null;
@@ -654,38 +678,38 @@ const primeiro = s => { s=s.trim(); if(!s) return ""; return window.Intl&&Intl.S
 const EMOJIS=["🍔","🎁","🐶","💊","📚","🎮","🚗","👕","💼","🌸"];
 const catForm = t => `<form class="catf" data-tipo="${t}"><div class="emos">${EMOJIS.map(e=>`<button type="button" class="emo" data-emo="${e}" aria-label="Usar ${e}">${e}</button>`).join("")}</div><div class="campos2"><input name="emoji" class="emi" maxlength="8" placeholder="😀" aria-label="Emoji"><input name="nome" required minlength="2" maxlength="20" placeholder="Nome da categoria" aria-label="Nome da categoria"><button class="btn sm ${t==="entrada"?"mint":"pink"}">Adicionar</button></div></form>`;
 function rAj(){
-  [["entrada","#catE"],["saida","#catS"]].forEach(([t,sel])=>{
-    $(sel).innerHTML=Object.values(CAT[t]).map(([e,n])=>`<span class="tag">${e} ${n}</span>`).join("")
-      +S.categorias.filter(c=>c.tipo===t&&c.ativa!==false).map(c=>`<span class="tag c${c.id===novaCat?" novo":""}">${esc(c.emoji)} ${esc(c.nome)}<button class="x" data-arq="${c.id}" aria-label="Remover categoria ${esc(c.nome)}">×</button></span>`).join("");
-  });
-  $("#perL").innerHTML=S.periodos.slice().reverse().map(p=>`<div class="row"><div class="dot ${p.status==="aberto"?"p":"n"}">${p.numero}</div><div><strong>Período ${p.numero}</strong><small>${br(p.inicio)} até ${p.fim?br(p.fim):"hoje"}${p.status==="aberto"?", aberto":", fechado por "+esc(p.fechadoPor||"?")}</small></div><div class="val ${p.resumo&&p.resumo.saldo<0?"n":"p"}">${p.resumo?R(p.resumo.saldo):"em andamento"}</div><span></span></div>`).join("")||`<p class="vazio">Nenhum período ainda.</p>`;
-  const el=$("#lim"); if(document.activeElement!==el) el.value=S.cfg.limite||"";
-  $("#quem2").textContent=nomeAtual()?`Você está como ${nomeAtual()}`:"";
+[["entrada","#catE"],["saida","#catS"]].forEach(([t,sel])=>{
+$(sel).innerHTML=Object.values(CAT[t]).map(([e,n])=>`<span class="tag">${e} ${n}</span>`).join("")
++S.categorias.filter(c=>c.tipo===t&&c.ativa!==false).map(c=>`<span class="tag c${c.id===novaCat?" novo":""}">${esc(c.emoji)} ${esc(c.nome)}<button class="x" data-arq="${c.id}" aria-label="Remover categoria ${esc(c.nome)}">×</button></span>`).join("");
+});
+$("#perL").innerHTML=S.periodos.slice().reverse().map(p=>`<div class="row"><div class="dot ${p.status==="aberto"?"p":"n"}">${p.numero}</div><div><strong>Período ${p.numero}</strong><small>${br(p.inicio)} até ${p.fim?br(p.fim):"hoje"}${p.status==="aberto"?", aberto":", fechado por "+esc(p.fechadoPor||"?")}</small></div><div class="val ${p.resumo&&p.resumo.saldo<0?"n":"p"}">${p.resumo?R(p.resumo.saldo):"em andamento"}</div><span></span></div>`).join("")||`<p class="vazio">Nenhum período ainda.</p>`;
+const el=$("#lim"); if(document.activeElement!==el) el.value=S.cfg.limite||"";
+$("#quem2").textContent=nomeAtual()?`Você está como ${nomeAtual()}`:"";
 }
 function baixar(nome,tipo,txt){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([txt],{type:tipo})); a.download=nome; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 function backupJson(){ baixar(`cofrinho-backup-${HOJE}.json`,"application/json",JSON.stringify({exportadoEm:new Date().toISOString(),entradas:S.entrada,saidas:S.saida,periodos:S.periodos,categorias:S.categorias,config:S.cfg},null,2)); toast("Backup baixado!"); }
 function backupCsv(){
-  const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
-  const l=[["tipo","data","categoria","descricao","valor","periodo","origem","criado por"].map(q).join(";")].concat(movs().sort((a,b)=>a.data.localeCompare(b.data)).map(m=>[m.tipo,m.data,catInfo(m.tipo,m.categoria)[1],m.descricao,String(m.valor).replace(".",","),m.periodoId,m.origem,m.criadoPor].map(q).join(";")));
-  baixar(`cofrinho-${HOJE}.csv`,"text/csv;charset=utf-8","\ufeff"+l.join("\r\n")); toast("Planilha baixada!");
+const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+const l=[["tipo","data","categoria","descricao","valor","periodo","origem","criado por"].map(q).join(";")].concat(movs().sort((a,b)=>a.data.localeCompare(b.data)).map(m=>[m.tipo,m.data,catInfo(m.tipo,m.categoria)[1],m.descricao,String(m.valor).replace(".",","),m.periodoId,m.origem,m.criadoPor].map(q).join(";")));
+baixar(`cofrinho-${HOJE}.csv`,"text/csv;charset=utf-8","\ufeff"+l.join("\r\n")); toast("Planilha baixada!");
 }
 document.addEventListener("submit",e=>{
-  const f=e.target; if(!f.classList.contains("catf")) return; e.preventDefault();
-  if(!db) return toast("Aguarde, ainda estou carregando");
-  const t=f.dataset.tipo, nome=f.nome.value.trim().replace(/\s+/g," ");
-  if(nome.length<2) return toast("Dê um nome para a categoria");
-  if(Object.values(catsAtivas(t)).some(([,n])=>norm(n)===norm(nome))) return toast("Essa categoria já existe");
-  const id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  db.set("categorias",id,{id,tipo:t,nome,emoji:primeiro(f.emoji.value)||"🏷️",ativa:true,criadoEm:new Date().toISOString(),criadoPor:nomeAtual()}).catch(()=>toast("Não consegui salvar"));
-  novaCat=id; setTimeout(()=>{novaCat=null;},1500); f.reset(); toast("Categoria criada!"); hop();
+const f=e.target; if(!f.classList.contains("catf")) return; e.preventDefault();
+if(!db) return toast("Aguarde, ainda estou carregando");
+const t=f.dataset.tipo, nome=f.nome.value.trim().replace(/\s+/g," ");
+if(nome.length<2) return toast("Dê um nome para a categoria");
+if(Object.values(catsAtivas(t)).some(([,n])=>norm(n)===norm(nome))) return toast("Essa categoria já existe");
+const id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+db.set("categorias",id,{id,tipo:t,nome,emoji:primeiro(f.emoji.value)||"🏷️",ativa:true,criadoEm:new Date().toISOString(),criadoPor:nomeAtual()}).catch(()=>toast("Não consegui salvar"));
+novaCat=id; setTimeout(()=>{novaCat=null;},1500); f.reset(); toast("Categoria criada!"); hop();
 });
 $("#v-aj").addEventListener("change",e=>{
-  const id=e.target.id;
-  if(id==="idl"){ try{ localStorage.setItem("cofrinho:idle",e.target.value); }catch(x){} reset(); toast("Salvo!"); return; }
-  if(!db||!["cm","cj","dj","lim"].includes(id)) return;
-  const v=Math.max(0,+e.target.value||0);
-  const p=id==="cm"?{mariana:v}:id==="cj"?{joao:v}:id==="lim"?{limite:v}:{diaJoao:Math.min(31,Math.max(1,Math.round(v)||5))};
-  db.lote([["config","ajustes",p]]).then(()=>toast("Salvo!"));
+const id=e.target.id;
+if(id==="idl"){ try{ localStorage.setItem("cofrinho:idle",e.target.value); }catch(x){} reset(); toast("Salvo!"); return; }
+if(!db||!["cm","cj","dj","lim"].includes(id)) return;
+const v=Math.max(0,+e.target.value||0);
+const p=id==="cm"?{mariana:v}:id==="cj"?{joao:v}:id==="lim"?{limite:v}:{diaJoao:Math.min(31,Math.max(1,Math.round(v)||5))};
+db.lote([["config","ajustes",p]]).then(()=>toast("Salvo!"));
 });
 $("#catFE").innerHTML=catForm("entrada"); $("#catFS").innerHTML=catForm("saida");
 try{ $("#idl").value=localStorage.getItem("cofrinho:idle")||"10"; }catch(e){}
@@ -693,30 +717,38 @@ try{ $("#idl").value=localStorage.getItem("cofrinho:idle")||"10"; }catch(e){}
 /* ============ SEGURANÇA: trocar PIN ============ */
 const quem = () => Object.keys(USERS).find(k=>USERS[k].nome===nomeAtual())||"";
 async function entrarCom(u,p){
-  await A.signIn(A.auth,USERS[u].email,SENHA(p));
-  const cu=A.auth.currentUser;
-  if(!cu.displayName) await A.au.updateProfile(cu,{displayName:USERS[u].nome});
+await A.signIn(A.auth,USERS[u].email,SENHA(p));
+const cu=A.auth.currentUser;
+if(!cu.displayName) await A.au.updateProfile(cu,{displayName:USERS[u].nome});
 }
 const fraco = p => /^(\d)\1{5}$/.test(p)||"0123456789".includes(p)||"9876543210".includes(p);
 const errAuth = e => ["auth/invalid-credential","auth/wrong-password"].includes(e.code)?"PIN atual incorreto.":e.code==="auth/too-many-requests"?"Muitas tentativas. Aguarde um pouco.":e.code==="auth/network-request-failed"?"Sem conexão.":e.code==="auth/email-already-in-use"?"Esse e-mail já está em uso.":e.code==="auth/invalid-email"?"E-mail inválido.":"Não consegui. Tente de novo.";
 const pinForm = k => `<form class="pinf" data-kind="${k}"><div class="f3">${["PIN atual","Novo PIN","Repetir novo PIN"].map((l,i)=>`<input class="pin" name="${["atual","novo","repita"][i]}" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="${l}" autocomplete="off" aria-label="${l}">`).join("")}</div><button class="btn sm mint">${k==="meu"?"Trocar meu PIN":"Trocar senha de fechamento"}</button></form>`;
 async function trocarPin(k,atual,novo){
-  const {auth,auth2,au}=A;
-  if(k==="meu"){ const u=auth.currentUser; await au.reauthenticateWithCredential(u,au.EmailAuthProvider.credential(u.email,SENHA(atual))); await au.updatePassword(u,SENHA(novo)); }
-  else { await au.signInWithEmailAndPassword(auth2,"fechar@cofrinho.local",SENHA(atual)); await au.updatePassword(auth2.currentUser,SENHA(novo)); await au.signOut(auth2); }
+const {auth,auth2,au}=A;
+if(k==="meu"){ const u=auth.currentUser; await au.reauthenticateWithCredential(u,au.EmailAuthProvider.credential(u.email,SENHA(atual))); await au.updatePassword(u,SENHA(novo)); }
+else { await au.signInWithEmailAndPassword(auth2,"fechar@cofrinho.local",SENHA(atual)); await au.updatePassword(auth2.currentUser,SENHA(novo)); await au.signOut(auth2); }
 }
 document.addEventListener("submit",async e=>{
-  const f=e.target;
-  if(f.classList.contains("pinf")){
-    e.preventDefault(); if(!A||!A.auth.currentUser) return;
-    const {atual,novo,repita}=Object.fromEntries(new FormData(f));
-    if(novo!==repita) return toast("Os PINs novos não são iguais");
-    if(novo===atual) return toast("O novo PIN precisa ser diferente");
-    if(fraco(novo)) return toast("Escolha um PIN menos óbvio");
-    try{ await trocarPin(f.dataset.kind,atual,novo); f.reset(); toast("PIN trocado! 🎉"); hop(); }catch(x){ toast(errAuth(x)); }
-  }
+const f=e.target;
+if(f.classList.contains("pinf")){
+e.preventDefault(); if(!A||!A.auth.currentUser) return;
+const {atual,novo,repita}=Object.fromEntries(new FormData(f));
+if(novo!==repita) return toast("Os PINs novos não são iguais");
+if(novo===atual) return toast("O novo PIN precisa ser diferente");
+if(fraco(novo)) return toast("Escolha um PIN menos óbvio");
+try{ await trocarPin(f.dataset.kind,atual,novo); f.reset(); toast("PIN trocado! 🎉"); hop(); }catch(x){ toast(errAuth(x)); }
+}
 });
 $("#pfMeu").innerHTML=pinForm("meu"); $("#pfFechar").innerHTML=pinForm("fechar");
+
+/* ============ NOVOS RECURSOS: ler nota (QR) e saída parcelada ============
+Ficam no recursos.js; aqui só entregamos o que ele precisa do app. */
+window.Cofrinho={S,R,esc,iso,HOJE,aberto,catsAtivas,mov,toast,hop,ir,
+get db(){return db;},
+foco(d){cal={y:+d.slice(0,4),m:+d.slice(5,7)-1};selDia=d;novoDia=d;setTimeout(()=>{novoDia=null;},1500);}};
+import("./recursos.js").then(m=>m.iniciar(window.Cofrinho)).catch(e=>console.error("recursos.js",e));
+
 render(); boot();
 </script>
 </body>
