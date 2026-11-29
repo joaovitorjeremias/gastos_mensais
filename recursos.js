@@ -16,11 +16,11 @@ const carregarJsQR = () => window.jsQR ? Promise.resolve() : JSQR.reduce((p, src
   s.onload = () => window.jsQR ? ok() : no(); s.onerror = no; document.head.appendChild(s);
 })), Promise.reject());
 
-async function decodificar(src, w, h) {
+async function decodificar(src, w, h, rapido) {
   if (bd) { try { const r = await bd.detect(src); if (r[0]) return r[0].rawValue; } catch (e) {} }
   if (window.jsQR) {
     cv.width = w; cv.height = h; cx.drawImage(src, 0, 0, w, h);
-    const d = cx.getImageData(0, 0, w, h), c = jsQR(d.data, w, h, { inversionAttempts: "attemptBoth" });
+    const d = cx.getImageData(0, 0, w, h), c = jsQR(d.data, w, h, { inversionAttempts: rapido ? "dontInvert" : "attemptBoth" });
     return c ? c.data : null;
   }
   return null;
@@ -58,23 +58,32 @@ const ultima = () => { try { return localStorage.getItem("cofrinho:catqr") || "c
 
 function abrirX(html, modo) { modoX = modo; $("#fx").innerHTML = html; if (!$("#dlgx").open) $("#dlgx").showModal(); }
 
+const erroCamera = e => e.name === "NotAllowedError" ? "Permissão da câmera negada. Libere nas configurações do navegador."
+  : e.name === "NotFoundError" ? "Não achei nenhuma câmera."
+  : e.name === "NotReadableError" ? "A câmera está em uso por outro app."
+  : `Não consegui usar a câmera (${e.name || e.message}). Envie uma foto ou digite.`;
+
 async function abrirScanner() {
   if (!C.aberto() || !C.db) return C.toast("Aguarde, ainda estou carregando");
   const d = $("#dlgqr"), v = d.querySelector("video");
   msgQr("Abrindo a câmera…"); d.showModal(); lendo = true; carregarJsQR().catch(() => {});
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return msgQr("Este navegador não libera a câmera aqui. Use a foto ou digite.", 1);
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
+    catch (e) { if (e.name === "NotAllowedError" || e.name === "SecurityError") throw e; stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
+    if (!lendo) { stream.getTracks().forEach(t => t.stop()); stream = null; return; }
+    try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ focusMode: "continuous" }] }); } catch (e) {}
     v.srcObject = stream; await v.play(); msgQr("Aponte para o QR Code da nota"); loop(v);
-  } catch (e) { msgQr("Não consegui usar a câmera. Envie uma foto ou digite a chave.", 1); }
+  } catch (e) { console.error(e); msgQr(erroCamera(e), 1); }
 }
 
 async function loop(v) {
   if (!lendo) return;
   if (v.readyState >= 2 && v.videoWidth) {
-    const k = Math.min(1, 800 / v.videoWidth), t = await decodificar(v, Math.round(v.videoWidth * k), Math.round(v.videoHeight * k));
+    const k = Math.min(1, 1280 / v.videoWidth), t = await decodificar(v, Math.round(v.videoWidth * k), Math.round(v.videoHeight * k), true);
     if (t && lendo) { fecharScanner(); navigator.vibrate && navigator.vibrate(80); return processar(t); }
   }
-  timer = setTimeout(() => loop(v), 150);
+  timer = setTimeout(() => loop(v), 250);
 }
 
 function fecharScanner() {
