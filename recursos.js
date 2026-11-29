@@ -3,7 +3,7 @@
 
 /* Proxy CORS: o navegador não consegue abrir a página da SEFAZ direto.
    Troque pelo seu Worker (worker-nfce.js). {url} vira a URL da nota. */
-const PROXY = "https://api.allorigins.win/raw?url={url}";
+const PROXY = "https://purple-hall-6058.joaovitor01217575.workers.dev/?url={url}";
 const JSQR = ["jsQR.js", "https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"];
 
 const $ = s => document.querySelector(s);
