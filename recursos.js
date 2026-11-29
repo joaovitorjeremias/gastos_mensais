@@ -162,24 +162,22 @@ function formNota(r, aviso) {
 }
 
 /* ============ PARCELADO ============ */
-function parcelas(total, n, venc, fechada) {
+function parcelas(total, n, venc) { /* 1ª parcela sempre no mês seguinte */
   const ab = C.aberto(), c = Math.round(total * 100), base = Math.floor(c / n), resto = c - base * n, h = new Date(C.HOJE + "T12:00:00");
   return Array.from({ length: n }, (_, i) => {
-    const t = new Date(h.getFullYear(), h.getMonth() + (fechada ? 1 : 0) + i, 1), dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+    const t = new Date(h.getFullYear(), h.getMonth() + 1 + i, 1), dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
     const d = C.iso(t.getFullYear(), t.getMonth(), Math.min(venc, dim));
     return { valor: (base + (i < resto ? 1 : 0)) / 100, data: d < ab.inicio ? ab.inicio : d, ajustada: d < ab.inicio };
   });
 }
 
-let fechadaManual = false;
 function abrirParcelado() {
   if (!C.aberto() || !C.db) return C.toast("Aguarde, ainda estou carregando");
-  fechadaManual = false;
   abrirX(`<h2>Saída parcelada 💳</h2>
 <label>Valor total<input name="valor" type="number" step="0.01" min="0.01" required inputmode="decimal" placeholder="0,00"></label>
 <div class="f3" style="grid-template-columns:1fr 1fr"><label>Parcelas<input name="n" type="number" min="2" max="48" step="1" required value="2"></label>
-<label>Dia do vencimento<input name="venc" type="number" min="1" max="31" step="1" required placeholder="Ex.: 10"></label></div>
-<label class="chk"><input type="checkbox" name="fechada"> A fatura já fechou (começar no próximo mês)</label>
+<label>Dia do vencimento da fatura<input name="venc" type="number" min="1" max="31" step="1" required placeholder="Ex.: 10"></label></div>
+<p class="note">A 1ª parcela vai sempre para o vencimento do próximo mês, porque a fatura fecha antes de vencer.</p>
 <div class="chips">${chips("")}</div>
 <label>Descrição (opcional)<input name="descricao" maxlength="48" placeholder="Ex.: notebook"></label>
 <div id="prev" class="note"></div>
@@ -190,7 +188,7 @@ function previa() {
   const f = $("#fx"); if (modoX !== "parc") return;
   const v = +f.valor.value, n = Math.round(+f.n.value), venc = Math.round(+f.venc.value);
   if (!(v > 0) || n < 2 || n > 48 || venc < 1 || venc > 31) { $("#prev").textContent = ""; return; }
-  $("#prev").innerHTML = parcelas(v, n, venc, f.fechada.checked).map((p, i) =>
+  $("#prev").innerHTML = parcelas(v, n, venc).map((p, i) =>
     `${i + 1}/${n}: ${p.data.slice(8)}/${p.data.slice(5, 7)}/${p.data.slice(0, 4)}, ${C.R(p.valor)}${p.ajustada ? " (ajustada ao período aberto)" : ""}`).join("<br>");
 }
 
@@ -209,7 +207,7 @@ document.addEventListener("submit", async e => {
       C.foco(f.data); C.toast("Saída da nota salva!");
     } else if (modoX === "parc") {
       const n = Math.round(+f.n), venc = Math.round(+f.venc), g = Date.now().toString(36);
-      const ps = parcelas(+f.valor, n, venc, !!f.fechada), nome = (f.descricao || "").trim() || "Compra parcelada";
+      const ps = parcelas(+f.valor, n, venc), nome = (f.descricao || "").trim() || "Compra parcelada";
       await db.lote(ps.map((p, i) => { const id = `parc-${g}-${i + 1}`;
         return ["saidas", id, { ...C.mov("saida", p.valor, f.categoria, p.data, `${nome} (${i + 1}/${n})`, "parcela", id), parcelaGrupo: g, parcelaNum: i + 1, parcelaTotal: n }]; }));
       C.foco(ps[0].data); C.toast(`${n} parcelas salvas!`);
@@ -240,10 +238,4 @@ export function iniciar(ctx) {
   $("#qrzoom").addEventListener("input", e => aplicarZoom(e.target.value));
   $("#dlgqr input[type=file]").addEventListener("change", e => { daFoto(e.target.files[0]); e.target.value = ""; });
   $("#fx").addEventListener("input", previa);
-  $("#fx").addEventListener("change", e => {
-    if (modoX !== "parc") return;
-    if (e.target.name === "fechada") fechadaManual = true;
-    if (e.target.name === "venc" && !fechadaManual) $("#fx").fechada.checked = +e.target.value > 0 && +e.target.value < +C.HOJE.slice(8);
-    previa();
-  });
 }
