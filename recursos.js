@@ -63,18 +63,57 @@ const erroCamera = e => e.name === "NotAllowedError" ? "Permissão da câmera ne
   : e.name === "NotReadableError" ? "A câmera está em uso por outro app."
   : `Não consegui usar a câmera (${e.name || e.message}). Envie uma foto ou digite.`;
 
+let cams = [], camIdx = 0, trilha = null;
+const ULTRA = /ultra|wide|angular|0[.,]5/i, FRENTE = /front|frontal|user|selfie/i;
+
+function pararStream() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; trilha = null; }
+const aplicarZoom = v => { try { trilha.applyConstraints({ advanced: [{ zoom: +v }] }); } catch (e) {} };
+
+function ajustarZoom() {
+  const z = $("#qrzoom"); let c = {};
+  try { c = trilha.getCapabilities ? trilha.getCapabilities() : {}; } catch (e) {}
+  try { if (c.focusMode && c.focusMode.includes("continuous")) trilha.applyConstraints({ advanced: [{ focusMode: "continuous" }] }); } catch (e) {}
+  if (!c.zoom) { z.hidden = true; return; }
+  z.min = c.zoom.min; z.max = c.zoom.max; z.step = c.zoom.step || 0.1;
+  const ini = Math.min(c.zoom.max, Math.max(c.zoom.min, c.zoom.min < 1 ? 1 : 2));
+  z.value = ini; z.hidden = false; aplicarZoom(ini);
+}
+
+async function ligarCamera(id) {
+  pararStream();
+  const base = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+  const vid = id ? { ...base, deviceId: { exact: id } } : { ...base, facingMode: { ideal: "environment" } };
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: vid, audio: false }); }
+  catch (e) { if (e.name === "NotAllowedError" || e.name === "SecurityError") throw e; stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
+  if (!lendo) { pararStream(); return; }
+  trilha = stream.getVideoTracks()[0];
+  const v = $("#dlgqr video"); v.srcObject = stream; await v.play(); ajustarZoom();
+}
+
 async function abrirScanner() {
   if (!C.aberto() || !C.db) return C.toast("Aguarde, ainda estou carregando");
   const d = $("#dlgqr"), v = d.querySelector("video");
   msgQr("Abrindo a câmera…"); d.showModal(); lendo = true; carregarJsQR().catch(() => {});
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return msgQr("Este navegador não libera a câmera aqui. Use a foto ou digite.", 1);
   try {
-    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
-    catch (e) { if (e.name === "NotAllowedError" || e.name === "SecurityError") throw e; stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
-    if (!lendo) { stream.getTracks().forEach(t => t.stop()); stream = null; return; }
-    try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ focusMode: "continuous" }] }); } catch (e) {}
-    v.srcObject = stream; await v.play(); msgQr("Aponte para o QR Code da nota"); loop(v);
+    await ligarCamera(); if (!lendo) return;
+    /* prefere a câmera principal: a grande angular tem foco curto e não lê QR pequeno no papel */
+    try {
+      cams = (await navigator.mediaDevices.enumerateDevices()).filter(x => x.kind === "videoinput" && !FRENTE.test(x.label));
+      const atual = trilha.getSettings().deviceId;
+      if (ULTRA.test(trilha.label)) { const m = cams.find(x => !ULTRA.test(x.label) && x.deviceId !== atual); if (m) await ligarCamera(m.deviceId); }
+      camIdx = Math.max(0, cams.findIndex(x => x.deviceId === trilha.getSettings().deviceId));
+    } catch (e) {}
+    if (!lendo) return;
+    msgQr("Aponte para o QR Code, a uns 15 cm"); loop(v);
   } catch (e) { console.error(e); msgQr(erroCamera(e), 1); }
+}
+
+async function trocarCamera() {
+  if (cams.length < 2) return msgQr("Só achei uma câmera traseira. Use o zoom ou a foto.", 1);
+  camIdx = (camIdx + 1) % cams.length;
+  try { await ligarCamera(cams[camIdx].deviceId); msgQr(`Câmera ${camIdx + 1} de ${cams.length}: ${cams[camIdx].label || "sem nome"}`); }
+  catch (e) { msgQr(erroCamera(e), 1); }
 }
 
 async function loop(v) {
@@ -87,8 +126,7 @@ async function loop(v) {
 }
 
 function fecharScanner() {
-  lendo = false; clearTimeout(timer);
-  if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
+  lendo = false; clearTimeout(timer); pararStream();
   if ($("#dlgqr").open) $("#dlgqr").close();
 }
 
@@ -184,8 +222,9 @@ export function iniciar(ctx) {
   C = ctx;
   document.body.insertAdjacentHTML("beforeend", `
 <dialog id="dlgqr"><div style="display:grid;gap:12px"><h2 style="font-size:1.6rem">Ler nota 📷</h2>
-<div class="qrbox"><video playsinline muted></video><i class="qrmira"></i></div><p id="qrmsg" style="min-height:1.5em;text-align:center"></p>
+<div class="qrbox"><video playsinline muted></video><i class="qrmira"></i></div><input type="range" id="qrzoom" hidden aria-label="Zoom" style="padding:0;border:0"><p id="qrmsg" style="min-height:1.5em;text-align:center"></p>
 <div class="btns"><label class="btn sm butter" style="display:inline-block;cursor:pointer">🖼️ Foto<input type="file" accept="image/*" hidden></label>
+<button type="button" class="btn sm mint" data-xc="cam">🔄 Câmera</button>
 <button type="button" class="btn sm" data-xc="chave">⌨️ Digitar</button><button type="button" class="btn sm pink" data-xc="fechar">Fechar</button></div></div></dialog>
 <dialog id="dlgx"><form id="fx"></form></dialog>`);
   document.addEventListener("click", e => {
@@ -193,10 +232,12 @@ export function iniciar(ctx) {
     if ("qr" in b.dataset) abrirScanner();
     else if ("parc" in b.dataset) abrirParcelado();
     else if (b.dataset.xc === "fechar") fecharScanner();
+    else if (b.dataset.xc === "cam") trocarCamera();
     else if (b.dataset.xc === "chave") { const t = prompt("Cole a chave de 44 dígitos ou o link do QR Code:"); if (t) { fecharScanner(); processar(t); } }
     else $("#dlgx").close();
   });
   $("#dlgqr").addEventListener("close", fecharScanner);
+  $("#qrzoom").addEventListener("input", e => aplicarZoom(e.target.value));
   $("#dlgqr input[type=file]").addEventListener("change", e => { daFoto(e.target.files[0]); e.target.value = ""; });
   $("#fx").addEventListener("input", previa);
   $("#fx").addEventListener("change", e => {
